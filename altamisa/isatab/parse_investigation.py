@@ -41,27 +41,35 @@ def _parse_comments(section, comment_keys, i=None):
 
 
 # Helper function to extract protocol parameters
-def _split_study_protocols_parameters(
-    protocol_name: str, names_str: str, name_term_accs_str: str, name_term_srcs_str: str
-) -> Iterator[models.FreeTextOrTermRef]:
+def _split_study_protocols_parameters(protocol_name: str, names_str: str,
+    name_term_accs_str: str, name_term_srcs_str: str) ->Iterator[models.
+    FreeTextOrTermRef]:
+    """TODO: Implement this function"""
     names = names_str.split(";")
     name_term_accs = name_term_accs_str.split(";")
     name_term_srcs = name_term_srcs_str.split(";")
+    
     if not (len(names) == len(name_term_accs) == len(name_term_srcs)):  # pragma: no cover
         msg = (
             f"Unequal parameter splits in protocol '{protocol_name}':\n"
             f"Parameter Names: {len(names)}\n"
-            f"Term Accession Numers: {len(name_term_accs)}\n"
-            f"Term Source REFs: {len(name_term_srcs)}"
+            f"Parameter Term Accession Numbers: {len(name_term_accs)}\n"
+            f"Parameter Term Source REFs: {len(name_term_srcs)}"
         )
         raise ParseIsatabException(msg)
-    if len(names) > len(set(names)):  # pragma: no cover
-        tpl = "Repeated protocol parameter; found: {}"
-        msg = tpl.format(names)
-        raise ParseIsatabException(msg)
+    
     for name, acc, src in zip(names, name_term_accs, name_term_srcs):
-        if any((name, acc, src)):  # skips empty parameters
-            yield models.OntologyTermRef(name, acc, src)
+        if not name and any((acc, src)):  # pragma: no cover
+            tpl = "Missing protocol parameter name; " 'found: "{}", "{}", "{}"'
+            msg = tpl.format(name, acc, src)
+            raise ParseIsatabException(msg)
+        if name:  # only process non-empty parameter names
+            if acc or src:
+                # Create term reference if accession or source is provided
+                yield models.FreeTextOrTermRef(models.OntologyTermRef(name, acc, src))
+            else:
+                # Create free text if no accession/source
+                yield models.FreeTextOrTermRef(name)
 
 
 # Helper function to extract protocol components

@@ -938,17 +938,10 @@ class AssayRowReader:
         """Construct from file-like object"""
         return AssayRowReader(study_id, assay_id, input_file, filename)
 
-    def __init__(self, study_id: str, assay_id: str, input_file: TextIO, filename: Optional[str]):
-        self.study_id = study_id
-        self.assay_id = assay_id
-        self.input_file = input_file
-        self._filename = filename or getattr(input_file, "name", "<no file>")
-        self.unique_rows = set()
-        self.duplicate_rows = []
-        self._reader = csv.reader(input_file, delimiter="\t", quotechar='"')
-        self._line = None
-        self._read_next_line()
-        self.header = self._read_header()
+    def __init__(self, study_id: str, assay_id: str, input_file: TextIO,
+        filename: Optional[str]):
+        """TODO: Implement this function"""
+        pass
 
     def _read_header(self):
         """Read first line with header"""
