@@ -193,14 +193,6 @@ class InvestigationValidator:
             self._validate_assays(study.assays, study.info.identifier)
             self._validate_protocols(study.protocols)
 
-    def _validate_publications(self, publications: Tuple[models.PublicationInfo, ...]):
-        # Validate format of specific fields in publications
-        for publication in publications:
-            _validate_pubmed_id(publication.pubmed_id)
-            _validate_doi(publication.doi)
-            if isinstance(publication.status, models.OntologyTermRef):
-                self._ontology_validator.validate(publication.status)
-
     def _validate_contacts(self, contacts: Tuple[models.ContactInfo, ...]):
         # Validate format of specific fields in contacts
         for contact in contacts:
