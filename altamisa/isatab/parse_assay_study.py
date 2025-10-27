@@ -938,7 +938,8 @@ class AssayRowReader:
         """Construct from file-like object"""
         return AssayRowReader(study_id, assay_id, input_file, filename)
 
-    def __init__(self, study_id: str, assay_id: str, input_file: TextIO, filename: Optional[str]):
+    def __init__(self, study_id: str, assay_id: str, input_file: TextIO,
+        filename: Optional[str]):
         self.study_id = study_id
         self.assay_id = assay_id
         self.input_file = input_file
