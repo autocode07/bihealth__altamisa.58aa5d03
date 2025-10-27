@@ -931,53 +931,6 @@ class AssayRowReader:
     :param input_file: ISA-Tab assay file
     """
 
-    @classmethod
-    def from_stream(
-        cls, study_id: str, assay_id: str, input_file: TextIO, filename: Optional[str] = None
-    ):
-        """Construct from file-like object"""
-        return AssayRowReader(study_id, assay_id, input_file, filename)
-
-    def __init__(self, study_id: str, assay_id: str, input_file: TextIO, filename: Optional[str]):
-        self.study_id = study_id
-        self.assay_id = assay_id
-        self.input_file = input_file
-        self._filename = filename or getattr(input_file, "name", "<no file>")
-        self.unique_rows = set()
-        self.duplicate_rows = []
-        self._reader = csv.reader(input_file, delimiter="\t", quotechar='"')
-        self._line = None
-        self._read_next_line()
-        self.header = self._read_header()
-
-    def _read_header(self):
-        """Read first line with header"""
-        try:
-            line = self._read_next_line()
-        except StopIteration as e:  # pragma: no cover
-            msg = "Assay file has no header!"
-            raise ParseIsatabException(msg) from e
-        return list(AssayHeaderParser(line).run())
-
-    def _read_next_line(self):
-        """Read next line, skipping comments starting with ``'#'``."""
-        prev_line = self._line
-        try:
-            self._line = list_strip(next(self._reader))
-            while self._line is not None and (not self._line or self._line[0].startswith("#")):
-                self._line = list_strip(next(self._reader))
-            # Test and collect row duplicates
-            if "\t".join(self._line) in self.unique_rows:
-                self.duplicate_rows.append("\t".join(self._line))
-            else:
-                self.unique_rows.add("\t".join(self._line))
-        except StopIteration:
-            self._line = None
-        except UnicodeDecodeError as e:  # pragma: no cover
-            msg = f"Invalid encoding of assay file '{self._filename}' (use Unicode/UTF-8)."
-            raise ParseIsatabException(msg) from e
-        return prev_line
-
     def read(self):
         """
         Read assays rows
@@ -997,6 +950,53 @@ class AssayRowReader:
             tpl = "Found duplicated rows in assay {} of study {}:{}"
             msg = tpl.format(self.assay_id, self.study_id, lines.format(*self.duplicate_rows))
             raise ParseIsatabException(msg)
+
+    def _read_header(self):
+        """Read first line with header"""
+        try:
+            line = self._read_next_line()
+        except StopIteration as e:  # pragma: no cover
+            msg = "Assay file has no header!"
+            raise ParseIsatabException(msg) from e
+        return list(AssayHeaderParser(line).run())
+
+    @classmethod
+    def from_stream(
+        cls, study_id: str, assay_id: str, input_file: TextIO, filename: Optional[str] = None
+    ):
+        """Construct from file-like object"""
+        return AssayRowReader(study_id, assay_id, input_file, filename)
+
+    def __init__(self, study_id: str, assay_id: str, input_file: TextIO, filename: Optional[str]):
+        self.study_id = study_id
+        self.assay_id = assay_id
+        self.input_file = input_file
+        self._filename = filename or getattr(input_file, "name", "<no file>")
+        self.unique_rows = set()
+        self.duplicate_rows = []
+        self._reader = csv.reader(input_file, delimiter="\t", quotechar='"')
+        self._line = None
+        self._read_next_line()
+        self.header = self._read_header()
+
+    def _read_next_line(self):
+        """Read next line, skipping comments starting with ``'#'``."""
+        prev_line = self._line
+        try:
+            self._line = list_strip(next(self._reader))
+            while self._line is not None and (not self._line or self._line[0].startswith("#")):
+                self._line = list_strip(next(self._reader))
+            # Test and collect row duplicates
+            if "\t".join(self._line) in self.unique_rows:
+                self.duplicate_rows.append("\t".join(self._line))
+            else:
+                self.unique_rows.add("\t".join(self._line))
+        except StopIteration:
+            self._line = None
+        except UnicodeDecodeError as e:  # pragma: no cover
+            msg = f"Invalid encoding of assay file '{self._filename}' (use Unicode/UTF-8)."
+            raise ParseIsatabException(msg) from e
+        return prev_line
 
 
 class AssayReader:
