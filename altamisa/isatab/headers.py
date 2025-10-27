@@ -18,16 +18,10 @@ class ColumnHeader:
     """Column header in a study or assay file"""
 
     def __init__(self, column_type: str, col_no: int, span: int):
-        #: The type of this header
-        self.column_type: str = column_type
-        #: The column number this header refers to
-        self.col_no: int = col_no
-        #: Number of columns this header spans
-        self.span: int = span
-        #: Link to the TermSourceRefHeader to use
-        self.term_source_ref_header: Optional[ColumnHeader] = None
-        #: Link to the UnitHeader to use
-        self.unit_header: Optional[ColumnHeader] = None
+        """TODO: Implement this function"""
+        self.column_type = column_type
+        self.col_no = col_no
+        self.span = span
 
     def __str__(self):
         tpl = "ColumnHeader(column_type={}, col_no={}, span={})"
