@@ -895,7 +895,6 @@ class StudyReader:
         self.row_reader = StudyRowReader.from_stream(study_id, input_file, filename)
         # The file used for reading from
         self.input_file = input_file
-        # A file name override
         self._filename = filename or getattr(input_file, "name", "<no file>")
         # The header of the ISA study file
         self.header = self.row_reader.header
